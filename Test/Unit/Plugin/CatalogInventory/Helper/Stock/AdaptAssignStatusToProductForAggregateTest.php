@@ -15,11 +15,12 @@ use Nfourteen\AggregateProduct\Model\Product\Type\Aggregate as AggregateProductT
 use Nfourteen\InventoryAggregateProduct\Plugin\CatalogInventory\Helper\Stock\AdaptAssignStatusToProductForAggregate;
 use Nfourteen\InventoryAggregateProduct\Service\IsProductSalableCondition\IsAggregateProductChildrenSalable;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 class AdaptAssignStatusToProductForAggregateTest extends TestCase
 {
-    private $plugin;
+    private AdaptAssignStatusToProductForAggregate $plugin;
     private (GetStockItemDataInterface&MockObject)|null $getStockItemData = null;
     private (GetStockIdForByStoreId&MockObject)|null $getStockIdForByStoreId = null;
     private (IsAggregateProductChildrenSalable&MockObject)|null $isAggregateProductChildrenSalable = null;
@@ -39,14 +40,16 @@ class AdaptAssignStatusToProductForAggregateTest extends TestCase
 
     public function testNonAggregateIsLeftUnchanged(): void
     {
-        $product = $this->createMock(Product::class);
+        $product = $this->createStub(Product::class);
         $product->method('getTypeId')->willReturn('simple');
 
         $this->getStockIdForByStoreId->expects($this->never())->method('execute');
+        $this->getStockItemData->expects($this->never())->method('execute');
+        $this->isAggregateProductChildrenSalable->expects($this->never())->method('execute');
 
         $this->assertSame(
             [$product, 1],
-            $this->plugin->beforeAssignStatusToProduct($this->createMock(Stock::class), $product, 1)
+            $this->plugin->beforeAssignStatusToProduct($this->createStub(Stock::class), $product, 1)
         );
     }
 
@@ -62,7 +65,7 @@ class AdaptAssignStatusToProductForAggregateTest extends TestCase
 
         $this->assertSame(
             [$product, null],
-            $this->plugin->beforeAssignStatusToProduct($this->createMock(Stock::class), $product, null)
+            $this->plugin->beforeAssignStatusToProduct($this->createStub(Stock::class), $product, null)
         );
     }
 
@@ -84,7 +87,7 @@ class AdaptAssignStatusToProductForAggregateTest extends TestCase
 
         $this->assertSame(
             [$product, 0],
-            $this->plugin->beforeAssignStatusToProduct($this->createMock(Stock::class), $product, 1)
+            $this->plugin->beforeAssignStatusToProduct($this->createStub(Stock::class), $product, 1)
         );
     }
 
@@ -102,13 +105,13 @@ class AdaptAssignStatusToProductForAggregateTest extends TestCase
 
         $this->assertSame(
             [$product, 1],
-            $this->plugin->beforeAssignStatusToProduct($this->createMock(Stock::class), $product, 0)
+            $this->plugin->beforeAssignStatusToProduct($this->createStub(Stock::class), $product, 0)
         );
     }
 
-    private function aggregateProduct(): Product&MockObject
+    private function aggregateProduct(): Product&Stub
     {
-        $product = $this->createMock(Product::class);
+        $product = $this->createStub(Product::class);
         $product->method('getTypeId')->willReturn(AggregateProductType::TYPE_CODE);
         $product->method('getStoreId')->willReturn(1);
         $product->method('getSku')->willReturn('aggregate_sku');
